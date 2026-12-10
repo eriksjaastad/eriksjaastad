@@ -21,7 +21,7 @@ SRC, OUT = sys.argv[1], sys.argv[2]
 random.seed(7)
 
 PROJECTS = """ai-memory project-tracker holoscape hypocrisynow muffinpanrecipes picasa2 flo-fi
-analyze-youtube-videos asbuilt ledgercheck duplicate-image-highlighter clipstash pickkit
+analyze-youtube-videos meet-your-code ledgercheck duplicate-image-highlighter clipstash pickkit
 dead-written-languages timeline adventure-cat-photos state-business-tax-skills writing-companion
 trading-copilot tax-organizer eriksjaastad sailboat cortana-personal-ai book-library""".split()
 
@@ -45,6 +45,12 @@ for e in g["edges"]:
     if a in nodes and b in nodes and a != b:
         adj[a][b] = max(adj[a].get(b, 0), w)
         adj[b][a] = max(adj[b].get(a, 0), w)
+
+# Projects renamed since their brain entries were written (#9265).
+RENAMED = {"asbuilt": "meet-your-code"}
+for n in g["nodes"]:
+    if n["type"] == "project":
+        n["name"] = RENAMED.get(n["name"], n["name"])
 
 proj_ids = {}
 for n in g["nodes"]:
