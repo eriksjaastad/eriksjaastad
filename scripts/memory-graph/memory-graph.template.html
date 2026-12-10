@@ -163,7 +163,7 @@ const PROJECTS = {
   "muffinpanrecipes": ["bench", "An AI content experiment in a very narrow niche: meals made in a muffin tin. Recipes, SEO and automated deploys."],
   "picasa2": ["bench", "A fast, local-first photo organizer for people who still shoot on real cameras. A successor to Google Picasa. The core is free, face recognition included."],
   "flo-fi": ["bench", "An AI-generated 3D character for social media, made by a fully agentic pipeline: images, video, voice and lip sync, no GUI anywhere."],
-  "asbuilt": ["bench", "Draw the plan for a program before it's built, then compare it with what actually got built. Named after the as-built drawings on a construction job."],
+  "meet-your-code": ["bench", "Teaches you how code an AI agent wrote for you works: a flowchart of the plan, then of what got built, and where keys, logins and user input go."],
   "ledgercheck": ["bench", "Invoice reconciliation with a golden-dataset test gate. Runs offline by default; the AI judge is opt-in, with a hard spend cap."],
   "duplicate-image-highlighter": ["bench", "A Chrome extension that stripes the images on a page that look alike, even when they're different files."],
   "clipstash": ["bench", "Grab a still from any web video and keep the picture, title and link together. A Chrome extension with a Photoshop hand-off."],
@@ -198,6 +198,9 @@ const typeOf = [], deg = [], name = [];
 D.nodes.forEach((n, i) => { pos.set([n[0], n[1], n[2]], i * 3); typeOf.push(D.types[n[3]]); deg.push(n[4]); name.push(n[5] || null); });
 const nbrs = Array.from({ length: N }, () => []);
 for (let k = 0; k < D.edges.length; k += 2) { const a = D.edges[k], b = D.edges[k + 1]; nbrs[a].push(b); nbrs[b].push(a); }
+// A project shown by its name rather than its slug (#9265).
+const DISPLAY = {"meet-your-code": "Meet Your Code"};
+const shown = n => DISPLAY[n] || n;
 const projIdx = [...Array(N).keys()].filter(i => typeOf[i] === "project").sort((a, b) => name[a].localeCompare(name[b]));
 
 document.getElementById("sub").textContent =
@@ -392,7 +395,7 @@ function resetEntrance() {
 // ---------- labels ----------
 const labelsEl = document.getElementById("labels");
 const labelEls = new Map();
-projIdx.forEach(i => { const el = document.createElement("div"); el.className = "lbl"; el.textContent = name[i]; labelsEl.appendChild(el); labelEls.set(i, el); });
+projIdx.forEach(i => { const el = document.createElement("div"); el.className = "lbl"; el.textContent = shown(name[i]); labelsEl.appendChild(el); labelEls.set(i, el); });
 const proj = new THREE.Vector3();
 function placeLabels() {
   const ready = document.body.classList.contains("ready");
@@ -414,7 +417,7 @@ const tip = document.getElementById("tip");
 let hoverNode = null, selected = null, pointer = null, downAt = null;
 
 function toolsOf(i) { return nbrs[i].filter(j => typeOf[j] === "concept").map(j => name[j]); }
-function projectsOf(i) { return nbrs[i].filter(j => typeOf[j] === "project").map(j => name[j]); }
+function projectsOf(i) { return nbrs[i].filter(j => typeOf[j] === "project").map(j => shown(name[j])); }
 
 function pick(ev) {
   mouse.set(ev.clientX / innerWidth * 2 - 1, -(ev.clientY / innerHeight) * 2 + 1);
@@ -429,7 +432,7 @@ function showTip(i, ev) {
   if (i == null) { tip.classList.remove("on"); return; }
   const t = typeOf[i];
   let html;
-  if (t === "project") html = `<b>${name[i]}</b>${PROJECTS[name[i]]?.[1].split(". ")[0] ?? ""}.<div class="k">click to fly in</div>`;
+  if (t === "project") html = `<b>${shown(name[i])}</b>${PROJECTS[name[i]]?.[1].split(". ")[0] ?? ""}.<div class="k">click to fly in</div>`;
   else if (t === "concept") { const ps = projectsOf(i); html = `<b>${name[i]}</b><span class="k">tool · ${nbrs[i].length} links here${ps.length ? " · used in " + ps.slice(0, 4).join(", ") : ""}</span>`; }
   else html = `<span class="k">one ${TYPE_STYLE[t].word} · ${nbrs[i].length} links<br>${(D.full.byType[t] || 0).toLocaleString()} ${FULL_WORD[t]} in the full memory</span>`;
   tip.innerHTML = html; tip.classList.add("on");
@@ -487,7 +490,7 @@ function openCard(i) {
   const s = document.getElementById("cStatus");
   if (st.startsWith("other:")) { s.className = "status other"; s.textContent = st.slice(6); }
   else { s.className = "status " + st; s.textContent = st === "daily" ? "daily driver" : "on the workbench"; }
-  document.getElementById("cName").textContent = name[i];
+  document.getElementById("cName").textContent = shown(name[i]);
   document.getElementById("cBlurb").textContent = blurb;
   const tools = toolsOf(i);
   document.getElementById("cTools").innerHTML = tools.length ? tools.map(t => `<span class="chip">${t}</span>`).join("") : `<span class="chip">no tool links in this slice</span>`;
@@ -511,7 +514,7 @@ document.getElementById("cNext").onclick = () => step(1);
 document.getElementById("overview").onclick = () => { closeCard(true); flyCam(HOME_CAM.clone(), new THREE.Vector3()); };
 document.getElementById("replay").onclick = () => { resetEntrance(); startEntrance(); };
 const list = document.getElementById("list");
-list.innerHTML = projIdx.map(i => `<button type="button" data-i="${i}">${name[i]}</button>`).join("");
+list.innerHTML = projIdx.map(i => `<button type="button" data-i="${i}">${shown(name[i])}</button>`).join("");
 list.addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) { openCard(+b.dataset.i); if (innerWidth < 720) list.hidden = true; } });
 list.addEventListener("mouseover", ev => { const b = ev.target.closest("button"); hoverNode = b ? +b.dataset.i : null; setHighlight(selected ?? hoverNode); });
 list.addEventListener("mouseleave", () => { hoverNode = null; setHighlight(selected); });
